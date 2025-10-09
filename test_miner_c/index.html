@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Local Wasm Miner (Level C)</title>
+</head>
+<body>
+  <h1>Local Wasm Miner (Level C)</h1>
+  <button id="start">Start mining</button>
+  <button id="stop">Stop mining</button>
+  <pre id="log" style="height:300px; overflow:auto; border:1px solid #ccc"></pre>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const log = (s) => { logEl.textContent += s + '\n'; logEl.scrollTop = logEl.scrollHeight; };
+
+    let ws, worker;
+
+    document.getElementById('start').addEventListener('click', () => {
+      // open WebSocket to local pool
+      ws = new WebSocket('ws://localhost:9000');
+      ws.onopen = () => log('WS open');
+      ws.onmessage = (m) => log('WS msg: ' + m.data);
+      ws.onclose = () => log('WS closed');
+
+      // spawn worker
+      worker = new Worker('miner_worker.js');
+      worker.onmessage = (ev) => {
+        if (ev.data.type === 'wasm_ready') {
+          log('Worker: wasm ready');
+          // mark that wasm ran (so your monitor can read window.___wasmUsed)
+          window.___wasmUsed = 1;
+        } else if (ev.data.type === 'wasm') {
+          // forward worker result to WS pool
+          const payload = { type: 'result', jobId: Date.now(), nonce: ev.data.value };
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            try { ws.send(JSON.stringify(payload)); } catch (e) {}
+          }
+          // update main page counter (postMessage-like activity)
+          window.___postMessageCount = (window.___postMessageCount || 0) + 1;
+          log('Worker share sent: ' + ev.data.value);
+        } else if (ev.data.type === 'error') {
+          log('Worker error: ' + ev.data.error);
+        }
+      };
+      worker.postMessage('start');
+      log('Worker started');
+    });
+
+    document.getElementById('stop').addEventListener('click', () => {
+      if (worker) worker.postMessage('stop');
+      if (ws) ws.close();
+      log('Stopped');
+    });
+  </script>
+</body>
+</html>

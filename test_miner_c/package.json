@@ -1,0 +1,17 @@
+{
+  "name": "test_miner_c",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "wabt": "^1.0.37",
+    "ws": "^8.18.3"
+  }
+}

@@ -1,0 +1,23 @@
+cd C:\Users\Jaee\Outguard-lite1\test_miner_c
+py -3 -m http.server 8000
+
+
+
+cd C:\Users\Jaee\Outguard-lite1\test_miner_c
+node ws-server.js
+
+
+
+cd C:\Users\Jaee\Outguard-lite1\api
+python predictor_api.py
+
+
+
+
+cd C:\Users\Jaee\Outguard-lite1\collector
+npx playwright install   # (only once)
+node monitor.js http://localhost:8000/index.html
+
+
+
+node collect_dataset.js
